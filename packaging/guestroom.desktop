@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Guestroom
+Comment=Manage local virtual machines
+Exec=guestroom
+Icon=guestroom
+Terminal=false
+Categories=System;Emulator;
+StartupWMClass=guestroom

@@ -1,0 +1,7 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	python3 -c 'import ast, pathlib; [ast.parse(path.read_bytes(), filename=str(path)) for path in pathlib.Path("guestroom").glob("*.py")]'

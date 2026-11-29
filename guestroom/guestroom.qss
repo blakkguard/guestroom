@@ -1,0 +1,76 @@
+QMainWindow, QDialog { background: $window; }
+QWidget { font-size: 14px; }
+QLabel#brand { font-size: 19px; font-weight: 700; color: $brand; }
+QLabel#title { font-size: 32px; font-weight: 700; }
+QLabel#secondary { color: $muted; }
+QLabel#emptyTitle { font-size: 24px; font-weight: 650; padding-bottom: 4px; }
+QWidget#empty, QTreeWidget, QListWidget, QPlainTextEdit {
+    background: $surface;
+    border: 1px solid $border;
+    border-radius: 12px;
+}
+QAbstractItemView {
+    color: $text;
+    alternate-background-color: $alternate;
+    selection-background-color: $selected;
+    selection-color: $selected_text;
+}
+QTreeWidget::item { padding-left: 13px; padding-right: 16px; }
+QHeaderView::section {
+    background: $header;
+    color: $text;
+    border: 0;
+    padding: 10px 17px;
+    font-weight: 650;
+}
+QPushButton, QLineEdit, QSpinBox, QComboBox {
+    background: $surface;
+    color: $text;
+    border: 1px solid $border;
+    border-radius: 7px;
+    padding: 7px 11px;
+    min-height: 20px;
+}
+QComboBox { combobox-popup: 0; }
+QComboBox QAbstractItemView {
+    background: $surface;
+    border: 1px solid $border;
+    outline: 0;
+}
+QPushButton:hover { background: $hover; }
+QPushButton[primary="true"] {
+    background: $primary;
+    color: $primary_text;
+    border-color: $primary;
+    font-weight: 650;
+}
+QPushButton[primary="true"]:hover { background: $primary_hover; }
+QPushButton:disabled, QPushButton[primary="true"]:disabled {
+    background: $disabled;
+    color: $disabled_text;
+    border-color: $border;
+}
+QLineEdit:focus, QSpinBox:focus, QComboBox:focus, QPushButton:focus {
+    border: 1px solid $focus;
+}
+QTabWidget::pane { border: 1px solid $border; background: $surface; }
+QTabBar::tab { background: $header; color: $muted; padding: 10px 15px; }
+QTabBar::tab:selected { background: $surface; color: $text; }
+QMenu {
+    background: $surface;
+    color: $text;
+    border: 1px solid $border;
+    padding: 4px;
+}
+QMenu::item { padding: 6px 22px 6px 10px; }
+QMenu::item:selected { background: $selected; color: $selected_text; }
+QMenu::item:disabled { color: $disabled_text; }
+QToolTip { background: $surface; color: $text; border: 1px solid $border; }
+QProgressBar {
+    background: $surface;
+    border: 1px solid $border;
+    border-radius: 5px;
+    min-height: 9px;
+    max-height: 9px;
+}
+QProgressBar::chunk { background: $primary; border-radius: 4px; }

@@ -1,0 +1,11 @@
+guestroom (1.0) unstable; urgency=medium
+
+  * Release Guestroom 1.0 under GPLv3.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Sun, 29 Nov 2026 17:17:00 -0500
+
+guestroom (0.1.0) unstable; urgency=medium
+
+  * Package Guestroom, its desktop launcher, and its application icon.
+
+ -- Guestroom Packaging <guestroom@example.invalid>  Sun, 29 Nov 2026 17:15:00 -0500

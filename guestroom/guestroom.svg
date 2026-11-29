@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Guestroom</title>
+  <defs>
+    <linearGradient id="case" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#245851"/>
+      <stop offset="1" stop-color="#102d32"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#27796e"/>
+      <stop offset="1" stop-color="#12494a"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="26" fill="url(#case)" stroke="#417970" stroke-width="2"/>
+  <rect x="21" y="27" width="70" height="55" rx="9" fill="#254d4e" stroke="#80c5b6" stroke-width="4"/>
+  <rect x="36" y="43" width="71" height="58" rx="9" fill="url(#screen)" stroke="#bfedde" stroke-width="4"/>
+  <path d="M38 56h67" stroke="#bfedde" stroke-opacity=".72" stroke-width="3"/>
+  <circle cx="47" cy="50" r="2" fill="#bfedde"/>
+  <circle cx="54" cy="50" r="2" fill="#bfedde"/>
+  <path d="m61 69 9 8-9 8m16 0h11" fill="none" stroke="#b3f8dc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

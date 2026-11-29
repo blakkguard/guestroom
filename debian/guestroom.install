@@ -1,0 +1,6 @@
+guestroom/*.py usr/lib/guestroom/guestroom
+guestroom/guestroom.qss usr/lib/guestroom/guestroom
+guestroom/guestroom.svg usr/lib/guestroom/guestroom
+guestroom/guestroom.svg usr/share/icons/hicolor/scalable/apps
+packaging/bin/guestroom usr/bin
+packaging/guestroom.desktop usr/share/applications
