@@ -12,7 +12,7 @@ Depends:
  ${misc:Depends},
  python3 (>= 3.9),
  python3-pyqt6 (>= 6.5),
- qt6-svg-plugins,
+ qt6-svg-plugins | libqt6svg6,
  python3-libvirt,
  python3-gi,
  gir1.2-libosinfo-1.0,

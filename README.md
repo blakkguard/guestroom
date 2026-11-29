@@ -2,42 +2,56 @@
 
 Guestroom is a Qt 6 desktop manager for local QEMU virtual machines on Linux. It uses the current user’s libvirt session, so machines already defined in `qemu:///session` also appear in Guestroom.
 
-## Debian package
+## Install
 
-On an amd64 Debian or Ubuntu system with the required dependencies available, build and install the package with:
+On amd64 Debian or Ubuntu, open a terminal in the directory containing the package and run:
+
+```sh
+sudo apt install ./guestroom_1.0.4_amd64.deb
+```
+
+APT lists any additional packages it needs and asks for confirmation before installing them from your configured repositories.
+
+Launch **Guestroom** from the application menu or run `guestroom`.
+
+## Build from source
 
 ```sh
 sudo apt install debhelper dpkg-dev python3
 dpkg-buildpackage -us -uc -b
-sudo apt install ../guestroom_1.0_amd64.deb
+sudo apt install ../guestroom_1.0.4_amd64.deb
 ```
 
-Launch **Guestroom** from the application menu or run `guestroom`.
+With the runtime dependencies installed, run `python3 -m guestroom` from the checkout to test source changes.
 
-## Run
+## Troubleshooting
 
-Install PyQt6, the Python libvirt bindings, the libvirt QEMU driver, QEMU, virt-install, virt-clone, and virt-viewer from your Linux distribution. The OS catalog also uses PyGObject, the libosinfo introspection bindings, osinfo-db, and curl.
+If Guestroom does not open from the application menu, run `/usr/bin/guestroom` in a terminal in the same desktop session. Any Python traceback or Qt startup error will appear there.
 
-On Debian or Ubuntu:
-
-```sh
-sudo apt install python3-pyqt6 python3-libvirt libvirt-daemon-driver-qemu \
-  libvirt-daemon-system libvirt-clients qemu-system-x86 qemu-utils \
-  virtinst virt-viewer python3-gi gir1.2-libosinfo-1.0 osinfo-db curl
-```
-
-Run from the repository root with the distribution’s Python:
-
-```sh
-python3 -m guestroom
-```
-
-The per-user libvirt connection should report at least one guest architecture. These commands also help diagnose a connection or QEMU setup problem:
+If Guestroom cannot connect to libvirt or start a VM, check your user’s QEMU session:
 
 ```sh
 virsh -c qemu:///session list --all
 virsh -c qemu:///session domcapabilities
 ```
+
+### Copy terminal output from a Wayland guest
+
+If copying from KDE neon to the host fails in a native Wayland Konsole window, check that `spice-vdagent` is installed in the guest. Then run this inside **Neon** to open a separate Konsole window through XWayland:
+
+```sh
+QT_QPA_PLATFORM=xcb konsole --separate
+```
+
+Select the output in the new Konsole window and press **Ctrl+Shift+C**. Paste into an app on the host using its usual paste shortcut. This setting applies to the new Konsole window for this session.
+
+### Shut down without a guest desktop prompt
+
+**Shut down** uses the QEMU guest agent when connected. Without the agent, Guestroom sends a virtual power-button event. The guest’s power settings determine whether it shuts down or displays a confirmation prompt.
+
+To shut down without a prompt, open the guest desktop’s power settings and set the power-button action to **Shut down**. The setting’s name and location vary by desktop environment.
+
+If you prefer agent-based shutdown on a Debian-based guest, install `qemu-guest-agent` **inside the guest**. On SysVinit, start it with `sudo service qemu-guest-agent start`. On systemd, use `sudo systemctl start qemu-guest-agent` if it is not already running.
 
 ## Workflows
 
@@ -47,12 +61,28 @@ virsh -c qemu:///session domcapabilities
 - Use **Preferences → Devices & Shares → Insert ISO…** to browse for an installer. On a powered-off VM with standard boot ordering, Guestroom enables the firmware boot menu and adds the optical drive as a fallback. Press **Shift+F12** in the guest display to release the mouse.
 - Adjust CPU and memory, expand a file-backed disk, change optical media, view logs, edit and export domain XML, and toggle 3D acceleration. CPU, memory, and graphics updates apply on a new boot. After expanding a disk, resize the guest partition and filesystem if the guest requires it.
 - Create, revert, and delete libvirt snapshots. Guestroom stores renamed snapshot labels locally so its names can change without changing QCOW2 snapshot identifiers.
-- Use the separate virt-viewer display for full-screen mode, input, USB redirection, and SPICE guest integration. The Devices & Shares tab can configure one host folder per VM. Reopen the guest display after changing the folder. The guest needs `spice-webdavd` for the share and `spice-vdagent` for clipboard and dynamic display integration.
+- Use the separate virt-viewer display for full-screen mode, input, USB redirection, and SPICE guest integration. The guest needs `spice-vdagent` for clipboard and dynamic display integration.
 - Use **Keep running after the display closes** to control whether closing the last successful display session saves the VM state. Configurations exported as XML can be used with libvirt tools. Copy the virtual disks separately for a complete offline backup.
 
 Guestroom creates disks under `${XDG_DATA_HOME:-$HOME/.local/share}/guestroom`. The remove dialog can delete disk files inside the selected machine’s Guestroom directory. Disks for externally managed machines and clones generated by virt-clone are left on disk.
 
 The [GNOME Boxes manual](https://gnome.pages.gitlab.gnome.org/gnome-boxes/) is the feature reference. Guestroom currently uses a separate display window and supports one shared folder per machine. Catalog availability depends on the installed libosinfo database and upstream URLs. Libvirt and guest support determine which snapshot, device, and display operations are available.
+
+## Share a host folder with a guest
+
+These steps cover Linux guests using SPICE, including KDE neon and MX Linux.
+
+1. On the **host**, select the VM and open **Preferences → Devices & Shares**. Click **Share Public** or choose another host folder. Reopen the guest display to apply the change. **Access share in guest…** shows the SPICE channel status and lets you copy the share address.
+2. Inside the **guest**, install `spice-webdavd` if needed. On Debian-based guests such as Neon and MX Linux, run:
+
+   ```sh
+   sudo apt install spice-webdavd
+   ```
+
+   If the service is disconnected, run `sudo systemctl start spice-webdavd` in a guest using systemd. On MX Linux booted with SysVinit, run `sudo /usr/sbin/spice-webdavd -p 9843` and leave that terminal open while using the share.
+
+3. In the **guest’s file manager**, press **Ctrl+L** and enter `webdav://127.0.0.1:9843/` in Dolphin or `dav://127.0.0.1:9843/` in Thunar or GNOME Files. If Thunar reports that the WebDAV location is unsupported, install `gvfs-backends` inside the guest. Keep the guest display open while using the share. **Home → Public** opens the guest’s own Public folder.
+4. With the share open in Dolphin, choose **Add to Places** to open it from the sidebar later.
 
 ## License
 

@@ -14,6 +14,7 @@ import libvirt
 
 
 URI = "qemu:///session"
+GUEST_AGENT_TARGET = "./devices/channel/target[@name='org.qemu.guest_agent.0']"
 DATA = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "guestroom"
 GIB = 1024 ** 3
 MIB = 1024 ** 2
@@ -210,8 +211,15 @@ class Backend:
             elif domain.state()[0] == libvirt.VIR_DOMAIN_PAUSED:
                 domain.resume()
             return
+        if action == "shutdown":
+            live = ET.fromstring(domain.XMLDesc(0))
+            agent = live.find(GUEST_AGENT_TARGET)
+            if agent is not None and agent.get("state") == "connected":
+                domain.shutdownFlags(libvirt.VIR_DOMAIN_SHUTDOWN_GUEST_AGENT)
+                return "Shutdown requested through the QEMU guest agent."
+            domain.shutdownFlags(libvirt.VIR_DOMAIN_SHUTDOWN_ACPI_POWER_BTN)
+            return "Power-button request sent. Open the display if the guest asks you to confirm shutdown."
         operations = {
-            "shutdown": domain.shutdown,
             "restart": lambda: domain.reboot(0),
             "force": domain.destroy,
             "pause": domain.suspend,
@@ -249,7 +257,7 @@ class Backend:
                     except (OSError, RuntimeError, KeyError, ValueError):
                         pass
         addresses = []
-        guest_agent = live.find("./devices/channel/target[@name='org.qemu.guest_agent.0']")
+        guest_agent = live.find(GUEST_AGENT_TARGET)
         if guest_agent is not None and guest_agent.get("state") == "connected":
             try:
                 for interface in domain.interfaceAddresses(libvirt.VIR_DOMAIN_INTERFACE_ADDRESSES_SRC_AGENT).values():
@@ -259,6 +267,7 @@ class Backend:
                 pass
         snapshots = [(snap.getName(), snap.isCurrent()) for snap in domain.listAllSnapshots()]
         agent = live.find("./devices/channel/target[@name='com.redhat.spice.0']")
+        webdav = live.find("./devices/channel/target[@name='org.spice-space.webdav.0']")
         return {
             "name": domain.name(), "xml": xml, "active": bool(domain.isActive()),
             "memory": domain.maxMemory() // 1024, "cpus": int(root.findtext("vcpu", "1")),
@@ -268,6 +277,8 @@ class Backend:
             "3d": root.find("./devices/graphics/gl[@enable='yes']") is not None,
             "legacy_usb": self.legacy_usb_controllers(root),
             "clipboard_agent": agent is not None and agent.get("state") == "connected",
+            "share_channel": webdav is not None,
+            "share_connected": webdav is not None and webdav.get("state") == "connected",
         }
 
     @staticmethod

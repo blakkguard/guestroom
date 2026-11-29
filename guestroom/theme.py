@@ -3,7 +3,7 @@
 from pathlib import Path
 from string import Template
 
-from PyQt6 import QtCore as C, QtGui as G
+from .qt import QtCore as C, QtGui as G
 
 
 COLORS = {

@@ -6,10 +6,9 @@ import re
 import sys
 from urllib.parse import urlsplit
 
-from PyQt6 import QtCore as C, QtGui as G, QtWidgets as W
-
-from .backend import Backend, GIB
+from .backend import Backend, GIB, command
 from .catalog import catalog
+from .qt import QtCore as C, QtGui as G, QtWidgets as W
 from .theme import Appearance
 
 
@@ -273,10 +272,19 @@ class Preferences(W.QDialog):
         self.share = W.QLabel()
         self.share.setTextFormat(C.Qt.TextFormat.PlainText)
         self.share.setWordWrap(True)
-        self.set_share(window.setting(key, "share"))
+        self.share.setText(window.setting(key, "share") or "No folder shared")
         form.addRow("Shared folder", self.share)
-        form.addRow("", button("Choose folder…", self.choose_share))
-        form.addRow("", button("Remove share", lambda: self.set_share("")))
+        share_actions = W.QHBoxLayout()
+        try:
+            public = Path(command("xdg-user-dir", "PUBLICSHARE").strip())
+        except (OSError, RuntimeError):
+            public = Path.home() / "Public"
+        if public.is_absolute() and public.is_dir() and public.resolve() != Path.home().resolve():
+            share_actions.addWidget(button("Share Public", lambda: self.set_share(str(public))))
+        share_actions.addWidget(button("Choose folder…", self.choose_share))
+        share_actions.addWidget(button("Remove share", lambda: self.set_share("")))
+        form.addRow("", share_actions)
+        form.addRow("", button("Access share in guest…", self.share_in_guest))
         form.addRow("USB redirection", W.QLabel("Use the USB button in the guest display."))
         if info["legacy_usb"]:
             upgrade = button("Switch to USB 3.0", lambda: self.change(
@@ -355,13 +363,58 @@ class Preferences(W.QDialog):
             self.change("Inserting media", lambda backend: backend.media(self.key, path.strip()))
 
     def set_share(self, path):
+        if path == self.window.setting(self.key, "share"):
+            return
         self.window.settings.setValue(f"{self.key}/share", path)
         self.share.setText(path or "No folder shared")
+        if self.window.viewers.get(self.key):
+            W.QMessageBox.information(self, "Shared folder changed",
+                                      "Reopen the guest display to apply this change.")
 
     def choose_share(self):
         path = W.QFileDialog.getExistingDirectory(self, "Share a folder")
         if path:
             self.set_share(path)
+
+    def share_in_guest(self):
+        dialog = W.QDialog(self)
+        dialog.setWindowTitle("Access share in guest")
+        dialog.setMinimumWidth(460)
+        layout = W.QVBoxLayout(dialog)
+        if not self.info["share_channel"]:
+            status = "This virtual machine has no SPICE folder-sharing channel."
+        elif self.info["share_connected"]:
+            status = "The guest’s SPICE folder-sharing service is connected."
+        elif self.info["active"]:
+            status = "The guest’s SPICE folder-sharing service is disconnected."
+        else:
+            status = "Start the virtual machine and open its display."
+        for text in (status, "In the guest’s Dolphin window, press Ctrl+L and enter this address. "
+                             "Use Add to Places to keep the share in the sidebar. "
+                             "In Thunar or GNOME Files, use dav:// in place of webdav://."):
+            label = W.QLabel(text)
+            label.setWordWrap(True)
+            layout.addWidget(label)
+        address = W.QLineEdit("webdav://127.0.0.1:9843/")
+        address.setReadOnly(True)
+        row = W.QHBoxLayout()
+        row.addWidget(address)
+        row.addWidget(button("Copy address", lambda: W.QApplication.clipboard().setText(address.text())))
+        layout.addLayout(row)
+        setup = W.QLabel("If the guest is missing the sharing service, install spice-webdavd inside it. "
+                         "On Debian-based guests, install it with APT and start it for the guest’s init system.")
+        setup.setWordWrap(True)
+        layout.addWidget(setup)
+        commands = W.QLabel("Install: sudo apt install spice-webdavd\n"
+                            "systemd: sudo systemctl start spice-webdavd\n"
+                            "MX with SysVinit: sudo /usr/sbin/spice-webdavd -p 9843\n"
+                            "For SysVinit, leave the terminal open while using the share.")
+        commands.setTextInteractionFlags(C.Qt.TextInteractionFlag.TextSelectableByMouse)
+        layout.addWidget(commands)
+        close = W.QDialogButtonBox(BUTTONS.Close)
+        close.rejected.connect(dialog.reject)
+        layout.addWidget(close)
+        dialog.exec()
 
     def snapshot_label(self, name):
         return self.window.setting(self.key, f"snapshots/{name}", name)
@@ -822,7 +875,12 @@ class Window(W.QMainWindow):
         if action == "force" and W.QMessageBox.question(
                 self, "Force power off", "Immediately cut power to this machine?") != W.QMessageBox.StandardButton.Yes:
             return
-        self.submit(label.rstrip("…"), lambda backend: backend.power(key, action), refresh=True)
+        def show_result(message):
+            if message:
+                W.QToolTip.showText(self.power_button.mapToGlobal(self.power_button.rect().topLeft()),
+                                    message, self.power_button, C.QRect(), 8000)
+
+        self.submit(label.rstrip("…"), lambda backend: backend.power(key, action), show_result, refresh=True)
 
     def clone(self, key, name):
         value, ok = W.QInputDialog.getText(self, "Clone virtual machine", "Name", text=name + " Copy")

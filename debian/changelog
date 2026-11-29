@@ -1,3 +1,29 @@
+guestroom (1.0.4) unstable; urgency=medium
+
+  * Use agent shutdown when connected and report when an ACPI request is sent.
+  * Document SPICE folder sharing on SysVinit guests.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Sun, 29 Nov 2026 18:46:00 -0500
+
+guestroom (1.0.3) unstable; urgency=medium
+
+  * Load Qt from KDE neon builds with misnamed PyQt6 extension files.
+  * Document SPICE folder sharing and the XWayland clipboard workaround.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Sun, 29 Nov 2026 18:30:00 -0500
+
+guestroom (1.0.2) unstable; urgency=medium
+
+  * Add a Public folder shortcut and guest access instructions to folder sharing.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Sun, 29 Nov 2026 18:11:00 -0500
+
+guestroom (1.0.1) unstable; urgency=medium
+
+  * Accept libqt6svg6 on distributions that bundle the Qt SVG plugins.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Sun, 29 Nov 2026 17:37:00 -0500
+
 guestroom (1.0) unstable; urgency=medium
 
   * Release Guestroom 1.0 under GPLv3.
