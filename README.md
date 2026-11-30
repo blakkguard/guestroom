@@ -4,7 +4,7 @@ Guestroom is a Qt 6 desktop manager for local QEMU virtual machines on Linux. It
 
 ## Install
 
-On amd64 Debian or Ubuntu, open a terminal in the directory containing the package and run:
+On an amd64 Linux system that uses APT, open a terminal in the directory containing the `.deb` package and run:
 
 ```sh
 sudo apt install ./guestroom_1.0.4_amd64.deb
@@ -15,6 +15,8 @@ APT lists any additional packages it needs and asks for confirmation before inst
 Launch **Guestroom** from the application menu or run `guestroom`.
 
 ## Build from source
+
+To build the `.deb` package on an APT-based system, run these commands from the repository root:
 
 ```sh
 sudo apt install debhelper dpkg-dev python3
@@ -37,7 +39,7 @@ virsh -c qemu:///session domcapabilities
 
 ### Copy terminal output from a Wayland guest
 
-If copying from KDE neon to the host fails in a native Wayland Konsole window, check that `spice-vdagent` is installed in the guest. Then run this inside **Neon** to open a separate Konsole window through XWayland:
+If copying from a Wayland guest to the host fails, check that `spice-vdagent` is installed in the guest. Try running the terminal through XWayland. If you use Konsole, run this command inside the **guest** to open a separate window:
 
 ```sh
 QT_QPA_PLATFORM=xcb konsole --separate
@@ -51,7 +53,7 @@ Select the output in the new Konsole window and press **Ctrl+Shift+C**. Paste in
 
 To shut down without a prompt, open the guest desktop’s power settings and set the power-button action to **Shut down**. The setting’s name and location vary by desktop environment.
 
-If you prefer agent-based shutdown on a Debian-based guest, install `qemu-guest-agent` **inside the guest**. On SysVinit, start it with `sudo service qemu-guest-agent start`. On systemd, use `sudo systemctl start qemu-guest-agent` if it is not already running.
+If you prefer agent-based shutdown, install `qemu-guest-agent` **inside the guest** using its package manager. If the guest uses SysVinit and provides an init script for the agent, run `sudo service qemu-guest-agent start`. If it uses systemd, run `sudo systemctl start qemu-guest-agent` if the service is not already running.
 
 ## Workflows
 
@@ -70,16 +72,16 @@ The [GNOME Boxes manual](https://gnome.pages.gitlab.gnome.org/gnome-boxes/) is t
 
 ## Share a host folder with a guest
 
-These steps cover Linux guests using SPICE, including KDE neon and MX Linux.
+These steps cover Linux guests using SPICE.
 
 1. On the **host**, select the VM and open **Preferences → Devices & Shares**. Click **Share Public** or choose another host folder. Reopen the guest display to apply the change. **Access share in guest…** shows the SPICE channel status and lets you copy the share address.
-2. Inside the **guest**, install `spice-webdavd` if needed. On Debian-based guests such as Neon and MX Linux, run:
+2. Inside the **guest**, install `spice-webdavd` if needed. If the guest uses APT, run:
 
    ```sh
    sudo apt install spice-webdavd
    ```
 
-   If the service is disconnected, run `sudo systemctl start spice-webdavd` in a guest using systemd. On MX Linux booted with SysVinit, run `sudo /usr/sbin/spice-webdavd -p 9843` and leave that terminal open while using the share.
+   If the service is disconnected and the guest uses systemd, run `sudo systemctl start spice-webdavd`. If the guest’s init system cannot start it as a service, run `sudo spice-webdavd -p 9843` and leave that terminal open while using the share.
 
 3. In the **guest’s file manager**, press **Ctrl+L** and enter `webdav://127.0.0.1:9843/` in Dolphin or `dav://127.0.0.1:9843/` in Thunar or GNOME Files. If Thunar reports that the WebDAV location is unsupported, install `gvfs-backends` inside the guest. Keep the guest display open while using the share. **Home → Public** opens the guest’s own Public folder.
 4. With the share open in Dolphin, choose **Add to Places** to open it from the sidebar later.
