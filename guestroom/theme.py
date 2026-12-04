@@ -3,7 +3,7 @@
 from pathlib import Path
 from string import Template
 
-from .qt import QtCore as C, QtGui as G
+from .qt import QtCore as C, QtDBus as D, QtGui as G
 
 
 COLORS = {
@@ -33,6 +33,13 @@ PALETTE_ROLES = {
     "Link": "brand", "LinkVisited": "brand",
 }
 
+PORTAL_SERVICE = "org.freedesktop.portal.Desktop"
+PORTAL_PATH = "/org/freedesktop/portal/desktop"
+PORTAL_SETTINGS = "org.freedesktop.portal.Settings"
+APPEARANCE_NAMESPACE = "org.freedesktop.appearance"
+COLOR_SCHEME = "color-scheme"
+PORTAL_SCHEMES = {1: C.Qt.ColorScheme.Dark, 2: C.Qt.ColorScheme.Light}
+
 
 class Appearance(C.QObject):
     changed = C.pyqtSignal()
@@ -46,9 +53,38 @@ class Appearance(C.QObject):
             self.mode = "system"
         self.hints = app.styleHints()
         self.platform_dark = app.palette().color(G.QPalette.ColorRole.Window).lightness() < 128
+        self.portal_scheme = C.Qt.ColorScheme.Unknown
         self.stylesheet = Template(Path(__file__).with_name("guestroom.qss").read_text(encoding="utf-8"))
         self.hints.colorSchemeChanged.connect(self.system_changed)
         self.apply()
+
+        bus = D.QDBusConnection.sessionBus()
+        bus.connect(PORTAL_SERVICE, PORTAL_PATH, PORTAL_SETTINGS, "SettingChanged", self.portal_changed)
+        request = D.QDBusMessage.createMethodCall(PORTAL_SERVICE, PORTAL_PATH, PORTAL_SETTINGS, "Read")
+        request.setArguments([APPEARANCE_NAMESPACE, COLOR_SCHEME])
+        reading = D.QDBusPendingCallWatcher(bus.asyncCall(request, 2000), self)
+        reading.finished.connect(self.portal_read)
+
+    def portal_read(self, reading):
+        reply = D.QDBusPendingReply(reading).reply()
+        reading.deleteLater()
+        if reply.type() == D.QDBusMessage.MessageType.ReplyMessage and reply.arguments():
+            self.portal_changed(APPEARANCE_NAMESPACE, COLOR_SCHEME, reply.arguments()[0])
+
+    @C.pyqtSlot(str, str, D.QDBusVariant)
+    def portal_changed(self, namespace, key, value):
+        if namespace != APPEARANCE_NAMESPACE or key != COLOR_SCHEME:
+            return
+        # Some portal versions wrap the user's preference in two variants.
+        while isinstance(value, D.QDBusVariant):
+            value = value.variant()
+        if type(value) is not int:
+            value = 0
+        scheme = PORTAL_SCHEMES.get(value, C.Qt.ColorScheme.Unknown)
+        if scheme != self.portal_scheme:
+            self.portal_scheme = scheme
+            if self.mode == "system":
+                self.apply()
 
     def set_mode(self, mode):
         if mode != self.mode:
@@ -62,7 +98,9 @@ class Appearance(C.QObject):
             C.QTimer.singleShot(0, self.apply)
 
     def apply(self):
-        scheme = self.hints.colorScheme()
+        scheme = self.portal_scheme
+        if scheme == C.Qt.ColorScheme.Unknown:
+            scheme = self.hints.colorScheme()
         dark = self.mode == "dark" or (self.mode == "system" and (
             scheme == C.Qt.ColorScheme.Dark or (scheme == C.Qt.ColorScheme.Unknown and self.platform_dark)
         ))

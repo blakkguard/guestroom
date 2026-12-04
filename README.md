@@ -13,13 +13,13 @@ and open a terminal in the download directory.
 **Debian package (APT)**
 
 ```sh
-sudo apt install ./guestroom_1.1.2_amd64.deb
+sudo apt install ./guestroom_1.1.3_amd64.deb
 ```
 
 **RPM package (DNF)**
 
 ```sh
-sudo dnf install ./guestroom-1.1.2-1.x86_64.rpm
+sudo dnf install ./guestroom-1.1.3-1.x86_64.rpm
 ```
 
 Launch **Guestroom** from the application menu or run `guestroom`.

@@ -2,7 +2,7 @@
 %undefine _package_note_flags
 
 Name:           guestroom
-Version:        1.1.2
+Version:        1.1.3
 Release:        1
 Summary:        Qt desktop manager for local virtual machines
 
@@ -78,6 +78,9 @@ QT_QPA_PLATFORM=offscreen %{buildroot}%{_bindir}/guestroom-viewer --version | gr
 %{_datadir}/icons/hicolor/scalable/apps/guestroom.svg
 
 %changelog
+* Fri Dec 04 2026 Guestroom contributors - 1.1.3-1
+- Follow the desktop portal's light or dark preference in System appearance.
+
 * Fri Dec 04 2026 Guestroom contributors - 1.1.2-1
 - Batch SPICE display updates and provide recovery for SPICE GL guests.
 

@@ -34,5 +34,6 @@ def load_module(name):
 
 
 QtCore = load_module("QtCore")
+QtDBus = load_module("QtDBus")
 QtGui = load_module("QtGui")
 QtWidgets = load_module("QtWidgets")
