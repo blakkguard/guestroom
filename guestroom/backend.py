@@ -280,7 +280,7 @@ class Backend:
             "capacity": capacity, "addresses": addresses, "snapshots": snapshots,
             "dvd": next((dvd_source.get(attr) for attr in ("file", "dev") if dvd_source.get(attr)), "")
                    if dvd_source is not None else "",
-            "3d": root.find("./devices/graphics/gl[@enable='yes']") is not None,
+            "spice_gl": root.find("./devices/graphics[@type='spice']/gl[@enable='yes']") is not None,
             "legacy_usb": self.legacy_usb_controllers(root),
             "clipboard_agent": agent is not None and agent.get("state") == "connected",
             "share_channel": webdav is not None,
@@ -313,7 +313,7 @@ class Backend:
                 device.remove(address)
         self.connection.defineXML(ET.tostring(root, encoding="unicode"))
 
-    def configure(self, key, name, cpus, memory, accelerated):
+    def configure(self, key, name, cpus, memory):
         domain = self.domain(key)
         root = ET.fromstring(domain.XMLDesc(libvirt.VIR_DOMAIN_XML_INACTIVE))
         old_name = domain.name()
@@ -331,33 +331,25 @@ class Backend:
                 element = ET.SubElement(root, tag)
             element.set("unit", "MiB")
             element.text = str(memory)
-        graphics = root.find("./devices/graphics[@type='spice']")
-        if graphics is not None:
-            gl = graphics.find("gl")
-            was_accelerated = gl is not None and gl.get("enable") == "yes"
-            if accelerated != was_accelerated:
-                if gl is None:
-                    gl = ET.SubElement(graphics, "gl")
-                gl.set("enable", "yes" if accelerated else "no")
-                for attr in ("listen", "port", "autoport", "tlsPort"):
-                    graphics.attrib.pop(attr, None)
-                for listener in graphics.findall("listen"):
-                    graphics.remove(listener)
-                ET.SubElement(graphics, "listen", {"type": "none"})
-                model = root.find("./devices/video/model")
-                if model is not None:
-                    model.attrib.clear()
-                    model.set("type", "virtio")
-                    accel = model.find("acceleration")
-                    if accel is None:
-                        accel = ET.SubElement(model, "acceleration")
-                    accel.set("accel3d", "yes" if accelerated else "no")
         try:
             self.connection.defineXML(ET.tostring(root, encoding="unicode"))
         except Exception:
             if name != old_name:
                 domain.rename(old_name)
             raise
+
+    def use_software_graphics(self, key):
+        domain = self.domain(key)
+        root = ET.fromstring(domain.XMLDesc(libvirt.VIR_DOMAIN_XML_INACTIVE))
+        accelerated_displays = root.findall("./devices/graphics[@type='spice']/gl[@enable='yes']")
+        if not accelerated_displays:
+            return
+        for gl in accelerated_displays:
+            gl.set("enable", "no")
+            gl.attrib.pop("rendernode", None)
+        for acceleration in root.findall("./devices/video/model[@type='virtio']/acceleration[@accel3d='yes']"):
+            acceleration.set("accel3d", "no")
+        self.connection.defineXML(ET.tostring(root, encoding="unicode"))
 
     def resize(self, key, capacity):
         domain = self.domain(key)

@@ -73,7 +73,10 @@ Domain::Domain(const QString &uri, const QString &name, bool uuid, bool attach)
                         state->protocol = type.toString();
                         while (reader.readNextStartElement()) {
                             if (reader.name() == u"gl" && reader.attributes().value(u"enable") == u"yes")
-                                throw std::runtime_error("This display uses SPICE GL. Select software graphics to open it in this viewer.");
+                                throw std::runtime_error(
+                                    "This display uses SPICE GL. In Guestroom Preferences → Resources, "
+                                    "choose Switch to software graphics. Then shut down and start the "
+                                    "virtual machine to apply the change.");
                             reader.skipCurrentElement();
                         }
                         break;

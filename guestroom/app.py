@@ -229,9 +229,6 @@ class Preferences(W.QDialog):
         name.setReadOnly(info["active"])
         cpu = spin(1, 1024, info["cpus"])
         memory = spin(128, 4 * 1024 * 1024, info["memory"], " MiB")
-        acceleration = W.QCheckBox("Enable SPICE OpenGL and VirtIO 3D")
-        acceleration.setChecked(info["3d"])
-        acceleration.setEnabled('type="spice"' in info["xml"] or "type='spice'" in info["xml"])
         background = W.QCheckBox("Keep running after the display closes")
         background.setChecked(window.setting(key, "background", False, bool))
         background.toggled.connect(lambda enabled: window.settings.setValue(f"{key}/background", enabled))
@@ -239,11 +236,17 @@ class Preferences(W.QDialog):
         form.addRow("IP address", W.QLabel(", ".join(info["addresses"]) or "Unavailable"))
         form.addRow("Virtual CPUs", cpu)
         form.addRow("Memory", memory)
-        form.addRow("Graphics", acceleration)
+        if info["spice_gl"]:
+            graphics = W.QLabel("The viewer requires software graphics for this display. "
+                                "Switch to software graphics, then shut down and start the machine.")
+            graphics.setWordWrap(True)
+            form.addRow("Graphics", graphics)
+            form.addRow("", button("Switch to software graphics", lambda: self.change(
+                "Switching to software graphics", lambda backend: backend.use_software_graphics(key))))
         form.addRow("Background", background)
 
         def apply_resources():
-            values = name.text().strip(), cpu.value(), memory.value(), acceleration.isChecked()
+            values = name.text().strip(), cpu.value(), memory.value()
             if not re.fullmatch(r"[\w .-]+", values[0]):
                 W.QMessageBox.warning(self, "Invalid machine name", "Enter a valid machine name.")
                 return

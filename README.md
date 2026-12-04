@@ -7,19 +7,19 @@ viewer with SPICE and VNC support.
 
 ## Install
 
-On an x86-64 Linux system, open a terminal in the directory containing the
-downloaded package.
+Download the x86-64 package from [GitHub Releases](https://github.com/blakkguard/guestroom/releases/latest)
+and open a terminal in the download directory.
 
 **Debian package (APT)**
 
 ```sh
-sudo apt install ./guestroom_1.1_amd64.deb
+sudo apt install ./guestroom_1.1.2_amd64.deb
 ```
 
 **RPM package (DNF)**
 
 ```sh
-sudo dnf install ./guestroom-1.1-2.x86_64.rpm
+sudo dnf install ./guestroom-1.1.2-1.x86_64.rpm
 ```
 
 Launch **Guestroom** from the application menu or run `guestroom`.
@@ -36,8 +36,8 @@ Launch **Guestroom** from the application menu or run `guestroom`.
   last display closes. Enable **Keep running after the display closes** in
   **Preferences → Resources** to keep it running.
 - **Change hardware or media.** Use **Preferences → Resources** to adjust
-  CPU, memory, disk size, or graphics, view the troubleshooting log, and
-  edit or export libvirt XML. CPU, memory, and graphics changes apply on the
+  CPU, memory, or disk size, view the troubleshooting log, and
+  edit or export libvirt XML. CPU and memory changes apply on the
   next boot. After expanding a disk, grow the partition and filesystem inside
   the guest if needed. Use **Preferences → Devices & Shares** to insert or
   eject media or manage the shared folder.
@@ -120,6 +120,9 @@ These steps apply to Linux guests using SPICE. Each VM can share one host folder
 - **Guestroom cannot list or start VMs.** Check the local libvirt connection
   with `virsh -c qemu:///session list --all` and
   `virsh -c qemu:///session domcapabilities`.
+- **The display uses SPICE GL.** Open **Preferences → Resources** and choose
+  **Switch to software graphics**. Fully shut down and start the VM to
+  apply the change.
 - **Shut down prompts for confirmation in the guest.** Guestroom uses the
   QEMU guest agent when connected and otherwise sends a virtual power-button
   event. Set the guest desktop's power-button action to **Shut down**, or

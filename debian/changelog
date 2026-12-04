@@ -1,3 +1,16 @@
+guestroom (1.1.2) unstable; urgency=medium
+
+  * Batch SPICE display updates to reduce framebuffer copying during scrolling.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Fri, 04 Dec 2026 07:33:58 -0500
+
+guestroom (1.1.1) unstable; urgency=medium
+
+  * Replace the unsupported SPICE GL toggle with a software graphics
+    recovery action for machines that use SPICE GL.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Fri, 04 Dec 2026 07:05:55 -0500
+
 guestroom (1.1) unstable; urgency=medium
 
   * Release Guestroom 1.1 with the native Qt SPICE and VNC viewer.

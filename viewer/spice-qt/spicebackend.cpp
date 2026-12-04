@@ -38,13 +38,25 @@ struct SpiceBackend::Session
     QMetaObject::Connection clipboardConnection;
     QMetaObject::Connection activationConnection;
     QImage frame;
+    QRect pendingDamage;
     QSize lastResizeRequest;
     SpiceDisplayPrimary primary{};
     QTimer contextPump;
+    QTimer frameUpdate;
 
     Session(SpiceBackend &owner, OpenSocket socket, const QString &sharedDirectory)
         : owner(owner), openSocket(std::move(socket)), shareEnabled(!sharedDirectory.isEmpty())
     {
+        // Keep small SPICE updates together so writing the next rectangle
+        // doesn't detach a full QImage for every display message.
+        frameUpdate.setSingleShot(true);
+        frameUpdate.setTimerType(Qt::PreciseTimer);
+        frameUpdate.setInterval(8);
+        QObject::connect(&frameUpdate, &QTimer::timeout, &owner, [this] {
+            const QRect damage = pendingDamage;
+            pendingDamage = {};
+            emit this->owner.frameChanged(frame, damage);
+        });
         if (!QAbstractEventDispatcher::instance()->inherits("QEventDispatcherGlib")) {
             QObject::connect(&contextPump, &QTimer::timeout, &owner, [] {
                 for (int count = 0; count < 32 && g_main_context_iteration(nullptr, FALSE); ++count) {
@@ -90,10 +102,18 @@ struct SpiceBackend::Session
         if (failed)
             return;
         failed = true;
-        frame = {};
-        emit owner.frameChanged(frame, {});
+        resetFrame();
         emit owner.statusChanged(QObject::tr("Disconnected"));
         emit owner.connectionError(message);
+    }
+
+    void resetFrame()
+    {
+        frameUpdate.stop();
+        pendingDamage = {};
+        primary = {};
+        frame = {};
+        emit owner.frameChanged(frame, {});
     }
 
     static bool clipboardActive()
@@ -339,14 +359,14 @@ struct SpiceBackend::Session
             std::memcpy(self->frame.scanLine(row) + damage.x() * bytes,
                         source + damage.x() * bytes, damage.width() * bytes);
         }
-        emit self->owner.frameChanged(self->frame, damage);
+        self->pendingDamage = (self->pendingDamage | damage) & self->frame.rect();
+        if (!self->frameUpdate.isActive())
+            self->frameUpdate.start();
     }
 
     static void clearFrame(SpiceChannel *, Session *self)
     {
-        self->primary = {};
-        self->frame = {};
-        emit self->owner.frameChanged(self->frame, {});
+        self->resetFrame();
     }
 
     static void cursorSet(SpiceChannel *, gint width, gint height, gint x, gint y,

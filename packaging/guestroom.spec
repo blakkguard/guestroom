@@ -2,8 +2,8 @@
 %undefine _package_note_flags
 
 Name:           guestroom
-Version:        1.1
-Release:        2
+Version:        1.1.2
+Release:        1
 Summary:        Qt desktop manager for local virtual machines
 
 License:        GPL-3.0-only AND HPND
@@ -78,5 +78,8 @@ QT_QPA_PLATFORM=offscreen %{buildroot}%{_bindir}/guestroom-viewer --version | gr
 %{_datadir}/icons/hicolor/scalable/apps/guestroom.svg
 
 %changelog
+* Fri Dec 04 2026 Guestroom contributors - 1.1.2-1
+- Batch SPICE display updates and provide recovery for SPICE GL guests.
+
 * Fri Dec 04 2026 Guestroom contributors - 1.1-2
 - Build an RPM without a distribution suffix and resolve dependencies by capability where available.
