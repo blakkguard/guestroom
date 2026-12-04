@@ -7,11 +7,19 @@ viewer with SPICE and VNC support.
 
 ## Install
 
-On an amd64 Linux system that uses APT, open a terminal in the directory
-containing the downloaded package and run:
+On an x86-64 Linux system, open a terminal in the directory containing the
+downloaded package.
+
+**Debian package (APT)**
 
 ```sh
 sudo apt install ./guestroom_1.1_amd64.deb
+```
+
+**RPM package (DNF)**
+
+```sh
+sudo dnf install ./guestroom-1.1-2.x86_64.rpm
 ```
 
 Launch **Guestroom** from the application menu or run `guestroom`.
