@@ -265,7 +265,13 @@ class Backend:
                                      if addr["addr"] not in ("127.0.0.1", "::1"))
             except libvirt.libvirtError:
                 pass
-        snapshots = [(snap.getName(), snap.isCurrent()) for snap in domain.listAllSnapshots()]
+        snapshots = []
+        for snap in domain.listAllSnapshots():
+            snapshot_id = snap.getName()
+            label = snapshot_id
+            if re.fullmatch(r"guestroom-[0-9a-f]{32}", snapshot_id):
+                label = ET.fromstring(snap.getXMLDesc()).findtext("description") or snapshot_id
+            snapshots.append((snapshot_id, label, snap.isCurrent()))
         agent = live.find("./devices/channel/target[@name='com.redhat.spice.0']")
         webdav = live.find("./devices/channel/target[@name='org.spice-space.webdav.0']")
         return {
@@ -473,9 +479,9 @@ class Backend:
         domain = self.domain(key)
         if action == "create":
             xml = ET.Element("domainsnapshot")
-            ET.SubElement(xml, "name").text = name
-            domain.snapshotCreateXML(ET.tostring(xml, encoding="unicode"))
-            return
+            ET.SubElement(xml, "name").text = f"guestroom-{uuid.uuid4().hex}"
+            ET.SubElement(xml, "description").text = name
+            return domain.snapshotCreateXML(ET.tostring(xml, encoding="unicode")).getName()
         snapshot = domain.snapshotLookupByName(name)
         if action == "delete":
             if snapshot.numChildren():
@@ -505,12 +511,11 @@ class Backend:
         raise RuntimeError("No readable QEMU log exists for this machine.")
 
     def console(self, key, share):
-        viewer = shutil.which("virt-viewer")
+        viewer = shutil.which("guestroom-viewer")
         if not viewer:
-            raise RuntimeError("Install virt-viewer to open the guest display.")
+            raise RuntimeError("Build or install guestroom-viewer to open the guest display.")
         self.power(key, "start")
-        args = [viewer, "--name=guestroom", "--class=guestroom", "--connect", URI, "--attach", "--uuid",
-                "--hotkeys=release-cursor=shift+f12,toggle-fullscreen=shift+f11", key]
+        args = [viewer, "--guestroom-window", "--connect", URI, "--attach", "--uuid", key]
         if share:
             args += ["--spice-shared-dir", share]
         return args

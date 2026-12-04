@@ -233,7 +233,7 @@ class Preferences(W.QDialog):
         acceleration.setChecked(info["3d"])
         acceleration.setEnabled('type="spice"' in info["xml"] or "type='spice'" in info["xml"])
         background = W.QCheckBox("Keep running after the display closes")
-        background.setChecked(window.setting(key, "background", True, bool))
+        background.setChecked(window.setting(key, "background", False, bool))
         background.toggled.connect(lambda enabled: window.settings.setValue(f"{key}/background", enabled))
         form.addRow("Name", name)
         form.addRow("IP address", W.QLabel(", ".join(info["addresses"]) or "Unavailable"))
@@ -302,7 +302,7 @@ class Preferences(W.QDialog):
         column = W.QVBoxLayout(snapshots)
         self.snapshots = W.QListWidget()
         column.addWidget(self.snapshots)
-        for snapshot_name, current in info["snapshots"]:
+        for snapshot_name, _, current in info["snapshots"]:
             display_name = self.snapshot_label(snapshot_name)
             item = W.QListWidgetItem(display_name + ("  ·  Current" if current else ""))
             item.setData(ROLE, snapshot_name)
@@ -389,25 +389,30 @@ class Preferences(W.QDialog):
             status = "The guest’s SPICE folder-sharing service is disconnected."
         else:
             status = "Start the virtual machine and open its display."
-        for text in (status, "In the guest’s Dolphin window, press Ctrl+L and enter this address. "
-                             "Use Add to Places to keep the share in the sidebar. "
-                             "In Thunar or GNOME Files, use dav:// in place of webdav://."):
+        for text in (status, "In the guest’s file manager, press Ctrl+L and enter the address below "
+                             "for your file manager."):
             label = W.QLabel(text)
             label.setWordWrap(True)
             layout.addWidget(label)
-        address = W.QLineEdit("webdav://127.0.0.1:9843/")
-        address.setReadOnly(True)
-        row = W.QHBoxLayout()
-        row.addWidget(address)
-        row.addWidget(button("Copy address", lambda: W.QApplication.clipboard().setText(address.text())))
-        layout.addLayout(row)
+        addresses = W.QFormLayout()
+        for manager, url in (("GNOME Files or Thunar", "dav://127.0.0.1:9843/"),
+                             ("Dolphin", "webdav://127.0.0.1:9843/")):
+            address = W.QLineEdit(url)
+            address.setReadOnly(True)
+            copy = button("Copy address", lambda _checked, url=url: W.QApplication.clipboard().setText(url))
+            copy.setAccessibleName(f"Copy address for {manager}")
+            row = W.QHBoxLayout()
+            row.addWidget(address)
+            row.addWidget(copy)
+            addresses.addRow(manager, row)
+        layout.addLayout(addresses)
         setup = W.QLabel("If the guest is missing the sharing service, install spice-webdavd inside it. "
                          "On Debian-based guests, install it with APT and start it for the guest’s init system.")
         setup.setWordWrap(True)
         layout.addWidget(setup)
         commands = W.QLabel("Install: sudo apt install spice-webdavd\n"
                             "systemd: sudo systemctl start spice-webdavd\n"
-                            "MX with SysVinit: sudo /usr/sbin/spice-webdavd -p 9843\n"
+                            "SysVinit: sudo /usr/sbin/spice-webdavd -p 9843\n"
                             "For SysVinit, leave the terminal open while using the share.")
         commands.setTextInteractionFlags(C.Qt.TextInteractionFlag.TextSelectableByMouse)
         layout.addWidget(commands)
@@ -417,7 +422,8 @@ class Preferences(W.QDialog):
         dialog.exec()
 
     def snapshot_label(self, name):
-        return self.window.setting(self.key, f"snapshots/{name}", name)
+        label = next((label for key, label, _ in self.info["snapshots"] if key == name), name)
+        return self.window.setting(self.key, f"snapshots/{name}", label)
 
     def snapshot(self, action):
         item = self.snapshots.currentItem()
@@ -433,17 +439,15 @@ class Preferences(W.QDialog):
                 return
             if action == "rename":
                 self.window.settings.setValue(f"{self.key}/snapshots/{name}", label)
-                item.setText(label + ("  ·  Current" if dict(self.info["snapshots"])[name] else ""))
+                current = next(current for key, _, current in self.info["snapshots"] if key == name)
+                item.setText(label + ("  ·  Current" if current else ""))
                 return
             name = label
         elif W.QMessageBox.question(self, action.title() + " snapshot",
                                     f"{action.title()} “{self.snapshot_label(name)}”?") != W.QMessageBox.StandardButton.Yes:
             return
 
-        if action == "create" and ("/" in name or name in (".", "..")):
-            W.QMessageBox.warning(self, "Invalid snapshot name", "Use a name without path separators.")
-            return
-        if action == "create" and name in dict(self.info["snapshots"]):
+        if action == "create" and any(name == self.snapshot_label(key) for key, _, _ in self.info["snapshots"]):
             W.QMessageBox.warning(self, "Duplicate snapshot", "Choose a different snapshot name.")
             return
         self.change(action.title() + " snapshot",
@@ -916,18 +920,23 @@ class Window(W.QMainWindow):
                 process.deleteLater()
                 if not self.viewers[key]:
                     del self.viewers[key]
-                    if save and not self.setting(key, "background", True, bool):
+                    if save and not self.setting(key, "background", False, bool):
                         self.submit("Saving machine state", lambda backend: backend.save_if_running(key),
                                     refresh=True)
 
             def failed(error):
                 if error == C.QProcess.ProcessError.FailedToStart:
                     finished(False)
-                    W.QMessageBox.warning(self, "Guest display", "Could not start virt-viewer.")
+                    W.QMessageBox.warning(self, "Guest display", "Could not start Guestroom Viewer.")
 
             process.errorOccurred.connect(failed)
-            process.finished.connect(lambda code, status: finished(
-                code == 0 and status == C.QProcess.ExitStatus.NormalExit))
+            def exited(code, status):
+                normal = status == C.QProcess.ExitStatus.NormalExit
+                finished(normal and code == 0)
+                if normal and code == 3:
+                    self.refresh()
+
+            process.finished.connect(exited)
             process.start(args[0], args[1:])
             self.settings.setValue(f"{key}/last-opened", C.QDateTime.currentMSecsSinceEpoch())
 

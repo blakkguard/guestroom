@@ -1,3 +1,142 @@
+guestroom (1.1) unstable; urgency=medium
+
+  * Release Guestroom 1.1 with the native Qt SPICE and VNC viewer.
+  * Reorganize the README around installation, everyday use, guest integration,
+    troubleshooting, and development.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Fri, 04 Dec 2026 06:15:46 -0500
+
+guestroom (1.0.25) unstable; urgency=medium
+
+  * Show copyable share addresses for common guest file managers.
+  * Use a distribution-neutral SysVinit label in the sharing dialog.
+  * Document guest-side Wayland clipboard requirements.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Fri, 04 Dec 2026 06:10:15 -0500
+
+guestroom (1.0.24) unstable; urgency=medium
+
+  * Forward Tab and Shift+Tab to the virtual machine while input is captured.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Thu, 03 Dec 2026 22:37:03 -0500
+
+guestroom (1.0.23) unstable; urgency=medium
+
+  * Restore the viewer from 1.0.21 after an input regression in 1.0.22.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Thu, 03 Dec 2026 18:19:42 -0500
+
+guestroom (1.0.22) unstable; urgency=medium
+
+  * Accept requested guest clipboard replies after the viewer loses focus.
+  * Add opt-in SPICE clipboard diagnostics without logging clipboard contents.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Thu, 03 Dec 2026 18:07:58 -0500
+
+guestroom (1.0.21) unstable; urgency=medium
+
+  * Bridge plain-text SPICE clipboard selections through Qt.
+  * Open the SPICE WebDAV channel when a host folder is selected.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Thu, 03 Dec 2026 18:02:50 -0500
+
+guestroom (1.0.20) unstable; urgency=medium
+
+  * Support spaces in live snapshot labels with QEMU-safe snapshot IDs.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Thu, 03 Dec 2026 17:51:21 -0500
+
+guestroom (1.0.19) unstable; urgency=medium
+
+  * Show a thin hover indicator when the fullscreen toolbar is hidden.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Thu, 03 Dec 2026 17:37:26 -0500
+
+guestroom (1.0.18) unstable; urgency=medium
+
+  * Flush SPICE input releases before closing a guest console.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Thu, 03 Dec 2026 17:10:54 -0500
+
+guestroom (1.0.17) unstable; urgency=medium
+
+  * Avoid repeated SPICE resolution requests during framebuffer changes.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Thu, 03 Dec 2026 17:03:20 -0500
+
+guestroom (1.0.16) unstable; urgency=medium
+
+  * Add scrollbars when the guest framebuffer exceeds the viewer at actual size.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Thu, 03 Dec 2026 16:46:23 -0500
+
+guestroom (1.0.15) unstable; urgency=medium
+
+  * Include the enabled monitor in SPICE guest resolution requests.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Thu, 03 Dec 2026 16:38:38 -0500
+
+guestroom (1.0.14) unstable; urgency=medium
+
+  * Apply filtering when the viewer scales the guest framebuffer.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Thu, 03 Dec 2026 16:31:52 -0500
+
+guestroom (1.0.13) unstable; urgency=medium
+
+  * Close the viewer when a running libvirt guest powers off.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Thu, 03 Dec 2026 16:14:45 -0500
+
+guestroom (1.0.12) unstable; urgency=medium
+
+  * Show compact viewer controls on hover at the top center of fullscreen.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Thu, 03 Dec 2026 16:09:01 -0500
+
+guestroom (1.0.11) unstable; urgency=medium
+
+  * Inhibit Wayland compositor shortcuts while a guest console captures input.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Thu, 03 Dec 2026 15:59:03 -0500
+
+guestroom (1.0.10) unstable; urgency=medium
+
+  * Group manager-launched console windows with Guestroom in the taskbar.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Thu, 03 Dec 2026 15:49:09 -0500
+
+guestroom (1.0.9) unstable; urgency=medium
+
+  * Add a native Qt viewer toolbar with fullscreen and preferences controls.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Thu, 03 Dec 2026 15:48:06 -0500
+
+guestroom (1.0.8) unstable; urgency=medium
+
+  * Let users wake a sleeping guest from the waiting display.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Thu, 03 Dec 2026 15:36:56 -0500
+
+guestroom (1.0.7) unstable; urgency=medium
+
+  * Render the SPICE primary surface reported by the display channel.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Thu, 03 Dec 2026 07:35:23 -0500
+
+guestroom (1.0.6) unstable; urgency=medium
+
+  * Save guest state by default when the last display closes.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Mon, 30 Nov 2026 17:12:25 -0500
+
+guestroom (1.0.5) unstable; urgency=medium
+
+  * Use the native Qt 6 SPICE and VNC viewer for local guest consoles.
+  * Ship the standalone viewer and desktop entry.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Mon, 30 Nov 2026 16:54:21 -0500
+
 guestroom (1.0.4) unstable; urgency=medium
 
   * Use agent shutdown when connected and report when an ACPI request is sent.

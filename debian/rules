@@ -1,7 +1,11 @@
 #!/usr/bin/make -f
 
 %:
-	dh $@
+	dh $@ --buildsystem=cmake
 
 override_dh_auto_build:
+	dh_auto_build
 	python3 -c 'import ast, pathlib; [ast.parse(path.read_bytes(), filename=str(path)) for path in pathlib.Path("guestroom").glob("*.py")]'
+
+override_dh_auto_install:
+	dh_auto_install --destdir=debian/tmp

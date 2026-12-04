@@ -1,91 +1,164 @@
 # Guestroom
 
-Guestroom is a Qt 6 desktop manager for local QEMU virtual machines on Linux. It uses the current user’s libvirt session, so machines already defined in `qemu:///session` also appear in Guestroom.
+Guestroom is a Qt 6 app for creating and managing local QEMU virtual machines
+on Linux. It uses your libvirt session (`qemu:///session`), so VMs already
+defined there appear in Guestroom. Displays open in a separate native Qt
+viewer with SPICE and VNC support.
 
 ## Install
 
-On an amd64 Linux system that uses APT, open a terminal in the directory containing the `.deb` package and run:
+On an amd64 Linux system that uses APT, open a terminal in the directory
+containing the downloaded package and run:
 
 ```sh
-sudo apt install ./guestroom_1.0.4_amd64.deb
+sudo apt install ./guestroom_1.1_amd64.deb
 ```
-
-APT lists any additional packages it needs and asks for confirmation before installing them from your configured repositories.
 
 Launch **Guestroom** from the application menu or run `guestroom`.
 
-## Build from source
+## Use Guestroom
 
-To build the `.deb` package on an APT-based system, run these commands from the repository root:
+- **Create a VM.** Choose **New machine** and select an installer from the
+  catalog, an ISO on disk, an HTTPS download, a physical optical device, or
+  an existing virtual disk to copy. Catalog and express-install availability
+  depend on the installed libosinfo data and the installation media.
+- **Manage a VM.** Select the VM in the gallery or list. Use **Open display**
+  to open its console and **Actions** to manage power, eject installation
+  media, clone, or remove it. Guestroom normally saves the VM state when its
+  last display closes. Enable **Keep running after the display closes** in
+  **Preferences → Resources** to keep it running.
+- **Change hardware or media.** Use **Preferences → Resources** to adjust
+  CPU, memory, disk size, or graphics, view the troubleshooting log, and
+  edit or export libvirt XML. CPU, memory, and graphics changes apply on the
+  next boot. After expanding a disk, grow the partition and filesystem inside
+  the guest if needed. Use **Preferences → Devices & Shares** to insert or
+  eject media or manage the shared folder.
+- **Take or restore a snapshot.** Select the intended VM and open
+  **Preferences → Snapshots**. Reverting restores the VM to that point and
+  discards changes made since the snapshot. Exporting libvirt XML saves the
+  configuration. Copy the virtual disks separately for a full backup.
 
-```sh
-sudo apt install debhelper dpkg-dev python3
-dpkg-buildpackage -us -uc -b
-sudo apt install ../guestroom_1.0.4_amd64.deb
-```
+Guestroom stores the disks it creates under
+`${XDG_DATA_HOME:-$HOME/.local/share}/guestroom`. The removal dialog can delete
+disk files inside the selected VM's Guestroom directory. Externally managed
+disks and disks created by `virt-clone` are left on disk.
 
-With the runtime dependencies installed, run `python3 -m guestroom` from the checkout to test source changes.
+### Use the display
 
-## Troubleshooting
+Click inside the guest to capture input. Press **Shift+F12** to release it.
+You can change that shortcut from the **Input** menu. Press **Shift+F11** to
+toggle fullscreen. In fullscreen, move the pointer to the thin indicator at
+the top to reveal the controls.
 
-If Guestroom does not open from the application menu, run `/usr/bin/guestroom` in a terminal in the same desktop session. Any Python traceback or Qt startup error will appear there.
+| Control | What it does |
+| --- | --- |
+| **Fit to window** | Scales the guest image to fit the viewer. |
+| **Actual size** | Shows the image at its original size and adds scrollbars when it exceeds the visible area. |
+| **Adjust guest resolution** | Asks a compatible SPICE guest agent to change the guest's display resolution as the viewer resizes. |
+| **Save screenshot…** | Saves the guest display as a PNG. |
 
-If Guestroom cannot connect to libvirt or start a VM, check your user’s QEMU session:
+## Copy text between host and guest
 
-```sh
-virsh -c qemu:///session list --all
-virsh -c qemu:///session domcapabilities
-```
+On Linux, install `spice-vdagent` **inside the guest** and follow the guest
+distribution's instructions to start its system daemon and desktop session
+agent. The SPICE viewer exchanges plain text while its window has focus.
+Copy a short line from each side and paste it on the other to test both
+directions.
 
-### Copy terminal output from a Wayland guest
+If you can paste into the guest but copying from a native Wayland app fails,
+check the guest's clipboard integration. An agent that uses the X11 clipboard
+relies on the guest compositor's XWayland clipboard bridge. Some compositors
+allow writes through that bridge and restrict reads, which can produce
+one-way clipboard sharing. [Example compositor issue](https://bugs.kde.org/show_bug.cgi?id=510225)
 
-If copying from a Wayland guest to the host fails, check that `spice-vdagent` is installed in the guest. Try running the terminal through XWayland. If you use Konsole, run this command inside the **guest** to open a separate window:
-
-```sh
-QT_QPA_PLATFORM=xcb konsole --separate
-```
-
-Select the output in the new Konsole window and press **Ctrl+Shift+C**. Paste into an app on the host using its usual paste shortcut. This setting applies to the new Konsole window for this session.
-
-### Shut down without a guest desktop prompt
-
-**Shut down** uses the QEMU guest agent when connected. Without the agent, Guestroom sends a virtual power-button event. The guest’s power settings determine whether it shuts down or displays a confirmation prompt.
-
-To shut down without a prompt, open the guest desktop’s power settings and set the power-button action to **Shut down**. The setting’s name and location vary by desktop environment.
-
-If you prefer agent-based shutdown, install `qemu-guest-agent` **inside the guest** using its package manager. If the guest uses SysVinit and provides an init script for the agent, run `sudo service qemu-guest-agent start`. If it uses systemd, run `sudo systemctl start qemu-guest-agent` if the service is not already running.
-
-## Workflows
-
-- Create a VM from a local installer, an HTTPS download, a catalog entry, or a copied virtual disk. You can also enter the path to readable physical installation media. The catalog shows one installer per release. It uses support dates when available and keeps the latest eligible release for distributions with incomplete lifecycle metadata. Publisher ISO links fill gaps in older libosinfo databases. Older installers and alternate editions can be added from a local ISO or HTTPS URL. For express installation, availability depends on the guest’s libosinfo install scripts and the installer media.
-- Search the gallery or list, open a display, start, restart, shut down, pause, resume, save state, clone, and remove machines. Guestroom orders machines by most recently opened and fetches gallery previews from running guests.
-- Choose whether to keep downloaded ISOs in the `Guestroom` subfolder of your Downloads directory or have Guestroom delete its temporary ISO when you eject it after installation. Use **Actions → Eject installation media** in the main window while the installer is waiting for the disc to be removed.
-- Use **Preferences → Devices & Shares → Insert ISO…** to browse for an installer. On a powered-off VM with standard boot ordering, Guestroom enables the firmware boot menu and adds the optical drive as a fallback. Press **Shift+F12** in the guest display to release the mouse.
-- Adjust CPU and memory, expand a file-backed disk, change optical media, view logs, edit and export domain XML, and toggle 3D acceleration. CPU, memory, and graphics updates apply on a new boot. After expanding a disk, resize the guest partition and filesystem if the guest requires it.
-- Create, revert, and delete libvirt snapshots. Guestroom stores renamed snapshot labels locally so its names can change without changing QCOW2 snapshot identifiers.
-- Use the separate virt-viewer display for full-screen mode, input, USB redirection, and SPICE guest integration. The guest needs `spice-vdagent` for clipboard and dynamic display integration.
-- Use **Keep running after the display closes** to control whether closing the last successful display session saves the VM state. Configurations exported as XML can be used with libvirt tools. Copy the virtual disks separately for a complete offline backup.
-
-Guestroom creates disks under `${XDG_DATA_HOME:-$HOME/.local/share}/guestroom`. The remove dialog can delete disk files inside the selected machine’s Guestroom directory. Disks for externally managed machines and clones generated by virt-clone are left on disk.
-
-The [GNOME Boxes manual](https://gnome.pages.gitlab.gnome.org/gnome-boxes/) is the feature reference. Guestroom currently uses a separate display window and supports one shared folder per machine. Catalog availability depends on the installed libosinfo database and upstream URLs. Libvirt and guest support determine which snapshot, device, and display operations are available.
+In a terminal inside the guest, run `printf '%s\n' "$XDG_SESSION_TYPE"` to
+identify the desktop session. If it reports `wayland`, use a `spice-vdagent`
+build with native clipboard support for the guest compositor. For example,
+`wayland-info | grep ext_data_control_manager_v1` checks for the protocol
+used by the [Wayland-native SPICE agent proposal](https://gitlab.freedesktop.org/spice/linux/vd_agent/-/merge_requests/57).
+After updating the agent, restart the guest and test again. If a compatible
+agent is unavailable, an X11 session inside the guest can provide clipboard
+sharing on desktops that offer one.
 
 ## Share a host folder with a guest
 
-These steps cover Linux guests using SPICE.
+These steps apply to Linux guests using SPICE. Each VM can share one host folder.
 
-1. On the **host**, select the VM and open **Preferences → Devices & Shares**. Click **Share Public** or choose another host folder. Reopen the guest display to apply the change. **Access share in guest…** shows the SPICE channel status and lets you copy the share address.
-2. Inside the **guest**, install `spice-webdavd` if needed. If the guest uses APT, run:
+1. On the **host**, select the VM and open **Preferences → Devices & Shares**.
+   Choose **Share Public**, if available, or **Choose folder…**. Reopen the
+   guest display to apply the change.
+2. Inside the **guest**, install `spice-webdavd` using its package manager.
+   If the service is disconnected on a systemd guest, run
+   `sudo systemctl start spice-webdavd`. On a SysVinit guest without an init
+   script for it, run `sudo spice-webdavd -p 9843` and leave the terminal open
+   while using the share.
+3. Open **Access share in guest…** in Guestroom to check the connection and
+   copy the address for your file manager. Inside the guest, press **Ctrl+L**
+   in the file manager and paste or type the address.
 
-   ```sh
-   sudo apt install spice-webdavd
-   ```
+   | Guest file manager | Address |
+   | --- | --- |
+   | GNOME Files or Thunar | `dav://127.0.0.1:9843/` |
+   | Dolphin | `webdav://127.0.0.1:9843/` |
 
-   If the service is disconnected and the guest uses systemd, run `sudo systemctl start spice-webdavd`. If the guest’s init system cannot start it as a service, run `sudo spice-webdavd -p 9843` and leave that terminal open while using the share.
+   If Thunar reports that the WebDAV location is unsupported, install
+   `gvfs-backends` **inside the guest**. Keep the guest display open while
+   using the share.
 
-3. In the **guest’s file manager**, press **Ctrl+L** and enter `webdav://127.0.0.1:9843/` in Dolphin or `dav://127.0.0.1:9843/` in Thunar or GNOME Files. If Thunar reports that the WebDAV location is unsupported, install `gvfs-backends` inside the guest. Keep the guest display open while using the share. **Home → Public** opens the guest’s own Public folder.
-4. With the share open in Dolphin, choose **Add to Places** to open it from the sidebar later.
+## Troubleshooting
+
+- **Guestroom fails to launch.** Run `guestroom` in a terminal in the same
+  desktop session to see startup errors.
+- **Guestroom cannot list or start VMs.** Check the local libvirt connection
+  with `virsh -c qemu:///session list --all` and
+  `virsh -c qemu:///session domcapabilities`.
+- **Shut down prompts for confirmation in the guest.** Guestroom uses the
+  QEMU guest agent when connected and otherwise sends a virtual power-button
+  event. Set the guest desktop's power-button action to **Shut down**, or
+  install and start `qemu-guest-agent` inside the guest.
+
+## Build and test
+
+On an APT-based build system, install the build dependencies and run the
+following from the repository root:
+
+```sh
+sudo apt install build-essential debhelper dpkg-dev cmake pkgconf python3 \
+    qt6-base-dev qt6-base-private-dev libspice-client-glib-2.0-dev \
+    libvirt-dev libvncserver-dev libwayland-dev libwayland-bin wayland-protocols
+dpkg-buildpackage -us -uc -b
+sudo apt install "../guestroom_$(dpkg-parsechangelog -S Version)_amd64.deb"
+```
+
+To run from source with the package's runtime dependencies installed, build
+the viewer and add it to your path for the launch:
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+PATH="$PWD/build:$PATH" python3 -m guestroom
+```
+
+For the viewer smoke tests, enable `GUESTROOM_VIEWER_SMOKE_TESTS` at configure
+time, rebuild, and run `ctest --test-dir build --output-on-failure`. The tests
+need `qemu-system-x86_64`, QEMU's SPICE module, and permission to create local
+Unix sockets. They exercise SPICE and VNC rendering and reconnection with
+disposable diskless guests.
+
+### Standalone viewer
+
+Launch **Guestroom Viewer** to enter the name or UUID of a running local
+domain, or run:
+
+```sh
+guestroom-viewer --attach --connect qemu:///session my-vm
+guestroom-viewer --attach --connect qemu:///system --uuid YOUR-DOMAIN-UUID
+```
+
+Your account needs permission to open the domain's graphics console.
+See the [viewer architecture](docs/viewer-architecture.md) for implementation
+details.
 
 ## License
 
-Guestroom is licensed under the [GNU General Public License, version 3](LICENSE).
+[GNU General Public License, version 3](LICENSE)

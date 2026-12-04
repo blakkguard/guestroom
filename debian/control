@@ -2,7 +2,9 @@ Source: guestroom
 Section: otherosfs
 Priority: optional
 Maintainer: Blakkguard <blakkguard@users.noreply.github.com>
-Build-Depends: debhelper-compat (= 13), python3
+Build-Depends: debhelper-compat (= 13), cmake, pkgconf, python3, qt6-base-dev,
+ libspice-client-glib-2.0-dev, libvirt-dev, libvncserver-dev,
+ qt6-base-private-dev, libwayland-dev, libwayland-bin, wayland-protocols
 Standards-Version: 4.7.2
 Rules-Requires-Root: no
 
@@ -10,6 +12,7 @@ Package: guestroom
 Architecture: amd64
 Depends:
  ${misc:Depends},
+ ${shlibs:Depends},
  python3 (>= 3.9),
  python3-pyqt6 (>= 6.5),
  qt6-svg-plugins | libqt6svg6,
@@ -24,10 +27,9 @@ Depends:
  qemu-system-modules-spice | qemu-system-gui,
  qemu-utils,
  virt-install | virtinst,
- virt-viewer,
  curl
 Recommends: ovmf, qemu-system-modules-opengl | qemu-system-gui, qt6-wayland
 Description: Qt desktop manager for local virtual machines
  Guestroom creates and manages QEMU virtual machines in the user's libvirt
  session. It includes an operating system installer catalog, snapshots,
- optical media management, and SPICE displays with USB redirection.
+ optical media management, and native Qt SPICE and VNC displays.

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Guestroom Viewer
+Comment=View a local virtual machine console
+Exec=guestroom-viewer
+Icon=guestroom
+Categories=System;Emulator;
+Terminal=false
