@@ -1,0 +1,306 @@
+{
+  "app-id": "io.github.blakkguard.Guestroom",
+  "runtime": "org.kde.Platform",
+  "runtime-version": "6.11",
+  "sdk": "org.kde.Sdk",
+  "command": "guestroom",
+  "rename-desktop-file": "guestroom.desktop",
+  "rename-icon": "guestroom",
+  "finish-args": [
+    "--share=ipc",
+    "--share=network",
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--socket=pulseaudio",
+    "--device=dri",
+    "--filesystem=home",
+    "--filesystem=xdg-run/libvirt",
+    "--talk-name=org.freedesktop.Flatpak",
+    "--env=LIBVIRT_AUTOSTART=0",
+    "--env=PYTHONPATH=/app/lib/python3.13/site-packages",
+    "--env=QT_PLUGIN_PATH=/usr/lib/plugins",
+    "--env=GI_TYPELIB_PATH=/app/lib/girepository-1.0",
+    "--env=OSINFO_SYSTEM_DIR=/app/share/osinfo",
+    "--env=OSINFO_SYSTEM_DIR=/app/share/osinfo",
+    "--env=GI_TYPELIB_PATH=/app/lib/girepository-1.0"
+  ],
+  "build-options": {
+    "env": {
+      "PYTHONPATH": "/app/lib/python3.13/site-packages"
+    }
+  },
+  "cleanup": [
+    "/include",
+    "/lib/*.a",
+    "/lib/*.la",
+    "/lib/cmake",
+    "/lib/pkgconfig",
+    "/share/man",
+    "/share/pkgconfig",
+    "/share/gtk-doc",
+    "/share/gir-1.0",
+    "/bin/rpcgen",
+    "/share/applications/guestroom-viewer.desktop"
+  ],
+  "modules": [
+    {
+      "name": "libtirpc",
+      "buildsystem": "autotools",
+      "config-opts": [
+        "--disable-gssapi"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://downloads.sourceforge.net/sourceforge/libtirpc/libtirpc-1.3.7.tar.bz2",
+          "sha256": "b47d3ac19d3549e54a05d0019a6c400674da716123858cfdb6d3bdd70a66c702"
+        }
+      ]
+    },
+    {
+      "name": "rpcsvc-proto",
+      "buildsystem": "autotools",
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://github.com/thkukuk/rpcsvc-proto/archive/v1.4.4.tar.gz",
+          "sha256": "7988641deae8463303b6273d7af98ece09111c385d4c9134a142a5fad3cdfef8"
+        }
+      ]
+    },
+    {
+      "name": "docutils",
+      "buildsystem": "simple",
+      "build-commands": [
+        "python3 -m pip install --no-index --no-deps --prefix=/app ./*.whl"
+      ],
+      "cleanup": [
+        "*"
+      ],
+      "sources": [
+        {
+          "type": "file",
+          "url": "https://files.pythonhosted.org/packages/02/10/5da547df7a391dcde17f59520a231527b8571e6f46fc8efb02ccb370ab12/docutils-0.22.4-py3-none-any.whl",
+          "sha256": "d0013f540772d1420576855455d050a2180186c91c15779301ac2ccb3eeb68de"
+        }
+      ]
+    },
+    {
+      "name": "libvirt",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Dauto_features=disabled",
+        "-Ddriver_remote=enabled",
+        "-Dinit_script=none",
+        "-Ddocs=enabled"
+      ],
+      "build-options": {
+        "cflags": "-I/app/include/tirpc"
+      },
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://libvirt.org/sources/libvirt-12.6.0.tar.xz",
+          "sha256": "1592256deb76fc94028ff083a4d9f06a74f3b92a66a1794f37bc26f21430c888"
+        }
+      ]
+    },
+    {
+      "name": "libvirt-python",
+      "buildsystem": "simple",
+      "build-commands": [
+        "python3 -m pip install --no-index --no-deps --no-build-isolation --target=/app/lib/python3.13/site-packages ."
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://files.pythonhosted.org/packages/1d/18/b64bc6c6739405fddd451f78e756c17411d309265ec748683b806bd1dd47/libvirt_python-12.6.0.tar.gz",
+          "sha256": "f390abff81d4afd6c33157ade82912863b87de9c35172e9b0c9f0dfcdc09b139"
+        }
+      ]
+    },
+    {
+      "name": "spice-protocol",
+      "buildsystem": "meson",
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://www.spice-space.org/download/releases/spice-protocol-0.14.5.tar.xz",
+          "sha256": "baf58449f6e89d19f475899ad5fb9196fdc46c03cc53233f4e39cf2978f9cff7"
+        }
+      ]
+    },
+    {
+      "name": "phodav",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Dgtk_doc=disabled",
+        "-Davahi=disabled"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://download.gnome.org/sources/phodav/3.0/phodav-3.0.tar.xz",
+          "sha256": "392ec2d06d50300dcff1ef269a2a985304e29bce3520002fca29f2edc1d138d1"
+        }
+      ]
+    },
+    {
+      "name": "python-pyparsing",
+      "buildsystem": "simple",
+      "build-commands": [
+        "python3 -m pip install --no-index --no-deps --target=/app/lib/python3.13/site-packages ./*.whl"
+      ],
+      "sources": [
+        {
+          "type": "file",
+          "url": "https://files.pythonhosted.org/packages/05/e7/df2285f3d08fee213f2d041540fa4fc9ca6c2d44cf36d3a035bf2a8d2bcc/pyparsing-3.2.3-py3-none-any.whl",
+          "sha256": "a749938e02d6fd0b59b356ca504a24982314bb090c383e3cf201c95ef7e2bfcf"
+        }
+      ]
+    },
+    {
+      "name": "spice-gtk",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Dgtk=disabled",
+        "-Dgtk_doc=disabled",
+        "-Dpolkit=disabled",
+        "-Dusbredir=disabled",
+        "-Dvapi=disabled",
+        "-Dwebdav=enabled",
+        "-Dintrospection=disabled",
+        "-Dsmartcard=disabled",
+        "-Dsasl=disabled"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://www.spice-space.org/download/gtk/spice-gtk-0.43.tar.xz",
+          "sha256": "cee26e5b2d22909f35b40a94398d1e863ca3962ee46494ca97aab206abc3203b"
+        }
+      ]
+    },
+    {
+      "name": "libvncserver",
+      "buildsystem": "cmake-ninja",
+      "config-opts": [
+        "-DWITH_EXAMPLES=OFF",
+        "-DWITH_TESTS=OFF",
+        "-DWITH_SDL=OFF",
+        "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://codeload.github.com/LibVNC/libvncserver/tar.gz/refs/tags/LibVNCServer-0.9.15",
+          "sha256": "62352c7795e231dfce044beb96156065a05a05c974e5de9e023d688d8ff675d7",
+          "dest-filename": "libvncserver-0.9.15.tar.gz"
+        }
+      ]
+    },
+    {
+      "name": "libosinfo",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Dlibsoup-abi=3.0",
+        "-Denable-introspection=enabled",
+        "-Denable-vala=disabled",
+        "-Denable-gtk-doc=false",
+        "-Denable-tests=false"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://gitlab.com/libosinfo/libosinfo/-/archive/v1.12.0/libosinfo-v1.12.0.tar.gz",
+          "sha256": "3c52fb542d65d1ec5a10f87126d7513c2bd115eaa2f87fb91b15ba588708fc7b"
+        },
+        {
+          "type": "patch",
+          "path": "libosinfo-libxml-compat.patch"
+        }
+      ]
+    },
+    {
+      "name": "osinfo-db",
+      "buildsystem": "simple",
+      "build-commands": [
+        "make -j\"$FLATPAK_BUILDER_N_JOBS\" data schema",
+        "mkdir -p /app/share/osinfo",
+        "cd data && find . -type f \\( -name '*.xml' -o -name '*.rng' \\) -exec cp --parents -t /app/share/osinfo {} +"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://gitlab.com/libosinfo/osinfo-db/-/archive/v20251212/osinfo-db-v20251212.tar.gz",
+          "sha256": "02219039eb922724d36a0d09fd1c351ae55a0b476d785c185d20a760d79d1940"
+        }
+      ]
+    },
+    {
+      "name": "PyGObject",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Dpycairo=disabled",
+        "-Dtests=false",
+        "-Dpython.install_env=prefix"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://files.pythonhosted.org/packages/d3/a5/68f883df1d8442e3b267cb92105a4b2f0de819bd64ac9981c2d680d3f49f/pygobject-3.54.5.tar.gz",
+          "sha256": "b6656f6348f5245606cf15ea48c384c7f05156c75ead206c1b246c80a22fb585"
+        }
+      ]
+    },
+    {
+      "name": "PyQt6",
+      "buildsystem": "simple",
+      "build-commands": [
+        "python3 -m pip install --no-index --no-deps --target=/app/lib/python3.13/site-packages ./*.whl"
+      ],
+      "only-arches": [
+        "x86_64"
+      ],
+      "sources": [
+        {
+          "type": "file",
+          "url": "https://files.pythonhosted.org/packages/c3/a0/bd1399740dfa80c0a94d20b02d89962a31458233dcf70eaa09bfbccf3d0f/pyqt6-6.11.0-cp310-abi3-manylinux_2_34_x86_64.whl",
+          "sha256": "8555277989fa7d114cb3c3443fd261d566909f7268ceedd41d93a5f02d37ec05"
+        },
+        {
+          "type": "file",
+          "url": "https://files.pythonhosted.org/packages/0e/38/27c3aa3f153fcd83a0765fedf8e44a1136f189a322bcc9c494c5b3793cd7/pyqt6_sip-13.11.0-cp313-cp313-manylinux1_x86_64.manylinux_2_5_x86_64.whl",
+          "sha256": "a75144e8a0bcf9d1a9069011890401748af353749f1de1b6a314b880781edf9d"
+        }
+      ]
+    },
+    {
+      "name": "guestroom",
+      "buildsystem": "cmake-ninja",
+      "post-install": [
+        "install -Dm755 packaging/bin/guestroom /app/bin/guestroom",
+        "install -Dm644 -t /app/lib/guestroom/guestroom guestroom/*.py guestroom/*.qss guestroom/*.svg",
+        "install -Dm644 packaging/guestroom.desktop /app/share/applications/guestroom.desktop",
+        "install -Dm644 packaging/flatpak/io.github.blakkguard.Guestroom.metainfo.xml /app/share/metainfo/io.github.blakkguard.Guestroom.metainfo.xml",
+        "install -Dm644 LICENSE /app/share/licenses/guestroom/LICENSE",
+        "install -Dm644 debian/copyright /app/share/licenses/guestroom/THIRD-PARTY"
+      ],
+      "sources": [
+        {
+          "type": "dir",
+          "path": "../..",
+          "skip": [
+            ".git",
+            ".agents",
+            ".aws",
+            ".codex",
+            "build",
+            "dist",
+            ".flatpak-builder"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Virtual Viewer Qt
+Comment=View a local virtual machine console
+Exec=virtual-viewer-qt
+Icon=computer
+Terminal=false
+Categories=System;Emulator;

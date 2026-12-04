@@ -14,6 +14,8 @@ import libvirt
 
 
 URI = "qemu:///session"
+FLATPAK = Path("/.flatpak-info").is_file()
+HOST_COMMANDS = {"qemu-img", "virsh", "virt-clone", "virt-install", "xdg-user-dir"}
 GUEST_AGENT_TARGET = "./devices/channel/target[@name='org.qemu.guest_agent.0']"
 DATA = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "guestroom"
 GIB = 1024 ** 3
@@ -21,6 +23,8 @@ MIB = 1024 ** 2
 
 
 def command(*args):
+    if FLATPAK and args[0] in HOST_COMMANDS:
+        args = ("flatpak-spawn", "--host", "--watch-bus", *args)
     result = subprocess.run(args, capture_output=True, text=True, check=False)
     if result.returncode:
         raise RuntimeError(result.stderr.strip() or result.stdout.strip() or f"{args[0]} failed.")
@@ -68,7 +72,16 @@ def download_installer(url, destination, report):
 
 class Backend:
     def __enter__(self):
-        self.connection = libvirt.open(URI)
+        try:
+            self.connection = libvirt.open(URI)
+        except libvirt.libvirtError as error:
+            if FLATPAK:
+                raise RuntimeError(
+                    "Could not connect to the host libvirt session. Run "
+                    "virsh -c qemu:///session list --all in a host terminal, "
+                    "then reopen Guestroom."
+                ) from error
+            raise
         return self
 
     def __exit__(self, *exc):
@@ -164,7 +177,7 @@ class Backend:
             args += ["--import"] if mode == "image" else ["--cdrom", source]
             if unattended:
                 username, password = unattended
-                with tempfile.TemporaryDirectory() as temporary:
+                with tempfile.TemporaryDirectory(dir=folder if FLATPAK else None) as temporary:
                     password_file = Path(temporary) / "password"
                     with password_file.open("x", encoding="utf-8") as file:
                         file.write(password + "\n")
@@ -494,7 +507,8 @@ class Backend:
 
     def log(self, key):
         name = self.domain(key).name()
-        cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
+        cache = Path.home() / ".cache" if FLATPAK else Path(
+            os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
         for base in (cache / "libvirt/qemu/log", Path("/var/log/libvirt/qemu")):
             try:
                 return (base / f"{name}.log").read_text(errors="replace")

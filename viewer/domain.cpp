@@ -74,9 +74,14 @@ Domain::Domain(const QString &uri, const QString &name, bool uuid, bool attach)
                         while (reader.readNextStartElement()) {
                             if (reader.name() == u"gl" && reader.attributes().value(u"enable") == u"yes")
                                 throw std::runtime_error(
+#if VIRTUAL_VIEWER_QT_GUESTROOM
                                     "This display uses SPICE GL. In Guestroom Preferences → Resources, "
                                     "choose Switch to software graphics. Then shut down and start the "
                                     "virtual machine to apply the change.");
+#else
+                                    "This display uses SPICE GL. Switch the virtual machine to "
+                                    "software graphics, then shut down and start it.");
+#endif
                             reader.skipCurrentElement();
                         }
                         break;

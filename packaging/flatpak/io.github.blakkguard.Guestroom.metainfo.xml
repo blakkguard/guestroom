@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.blakkguard.Guestroom</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>Guestroom</name>
+  <summary>Create and manage local QEMU virtual machines</summary>
+  <description>
+    <p>Manage local libvirt virtual machines, install operating systems, and
+      open SPICE or VNC consoles in a native Qt viewer.</p>
+  </description>
+  <developer id="io.github.blakkguard">
+    <name>Guestroom contributors</name>
+  </developer>
+  <url type="homepage">https://github.com/blakkguard/guestroom</url>
+  <url type="bugtracker">https://github.com/blakkguard/guestroom/issues</url>
+  <launchable type="desktop-id">io.github.blakkguard.Guestroom.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+</component>

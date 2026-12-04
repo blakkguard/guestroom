@@ -13,14 +13,28 @@ and open a terminal in the download directory.
 **Debian package (APT)**
 
 ```sh
-sudo apt install ./guestroom_1.1.3_amd64.deb
+sudo apt install ./guestroom_1.1.4_amd64.deb
 ```
 
 **RPM package (DNF)**
 
 ```sh
-sudo dnf install ./guestroom-1.1.3-1.x86_64.rpm
+sudo dnf install ./guestroom-1.1.4-1.x86_64.rpm
 ```
+
+**Flatpak**
+
+Install the bundle from GitHub Releases. The Flatpak uses the host's QEMU,
+libvirt, `virt-install`, `virt-clone`, and `qemu-img`. Check the host libvirt
+session before opening Guestroom for the first time.
+
+```sh
+virsh -c qemu:///session list --all
+flatpak install --user ./Guestroom-x86_64.flatpak
+```
+
+The Flatpak can access files in your home directory for installers, disks
+and shared folders. It has permission to run the host virtualization tools.
 
 Launch **Guestroom** from the application menu or run `guestroom`.
 
@@ -158,6 +172,10 @@ disposable diskless guests.
 
 ### Standalone viewer
 
+The viewer is developed in [Virtual Viewer Qt](https://github.com/blakkguard/virtual-viewer-qt).
+Guestroom builds its managed viewer from the snapshot in `viewer/`.
+`viewer/UPSTREAM` records the upstream commit.
+
 Launch **Guestroom Viewer** to enter the name or UUID of a running local
 domain, or run:
 
@@ -169,6 +187,19 @@ guestroom-viewer --attach --connect qemu:///system --uuid YOUR-DOMAIN-UUID
 Your account needs permission to open the domain's graphics console.
 See the [viewer architecture](docs/viewer-architecture.md) for implementation
 details.
+
+### Flatpak build
+
+With Flathub configured, build the x86-64 bundle from the repository root.
+
+```sh
+flatpak-builder --user --install-deps-from=flathub --default-branch=stable \
+    --force-clean --state-dir=build/flatpak-state --repo=build/flatpak-repo build/flatpak \
+    packaging/flatpak/io.github.blakkguard.Guestroom.json
+mkdir -p dist
+flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+    build/flatpak-repo dist/Guestroom-x86_64.flatpak io.github.blakkguard.Guestroom stable
+```
 
 ## License
 

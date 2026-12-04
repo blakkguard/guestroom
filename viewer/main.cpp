@@ -109,11 +109,18 @@ private:
 int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
+#if VIRTUAL_VIEWER_QT_GUESTROOM
     app.setOrganizationName(QStringLiteral("Guestroom"));
     app.setApplicationName(QStringLiteral("Guestroom Viewer"));
-    app.setApplicationVersion(QStringLiteral(GUESTROOM_VERSION));
     app.setDesktopFileName(QStringLiteral("guestroom-viewer"));
     app.setWindowIcon(QIcon::fromTheme(QStringLiteral("guestroom")));
+#else
+    app.setOrganizationName(QStringLiteral("VirtualViewerQt"));
+    app.setApplicationName(QStringLiteral("Virtual Viewer Qt"));
+    app.setDesktopFileName(QStringLiteral("virtual-viewer-qt"));
+    app.setWindowIcon(QIcon::fromTheme(QStringLiteral("computer")));
+#endif
+    app.setApplicationVersion(QStringLiteral(VIRTUAL_VIEWER_QT_VERSION));
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QObject::tr("Open a local libvirt virtual machine display."));
@@ -130,13 +137,18 @@ int main(int argc, char **argv)
         QObject::tr("Connect to a local SPICE Unix socket."), QStringLiteral("path"));
     const QCommandLineOption vncSocket(QStringLiteral("vnc-socket"),
         QObject::tr("Connect to a local VNC Unix socket."), QStringLiteral("path"));
+    parser.addOptions({uri, uuid, attach, shared, socket, vncSocket});
+#if VIRTUAL_VIEWER_QT_GUESTROOM
     const QCommandLineOption managed(QStringLiteral("guestroom-window"),
         QObject::tr("Group this console with the Guestroom manager."));
-    parser.addOptions({uri, uuid, attach, shared, socket, vncSocket, managed});
+    parser.addOption(managed);
+#endif
     parser.addPositionalArgument(QStringLiteral("domain"), QObject::tr("Libvirt domain name or UUID."), QStringLiteral("[domain]"));
     parser.process(app);
+#if VIRTUAL_VIEWER_QT_GUESTROOM
     if (parser.isSet(managed))
         app.setDesktopFileName(QStringLiteral("guestroom"));
+#endif
     const auto arguments = parser.positionalArguments();
     const bool direct = parser.isSet(socket) || parser.isSet(vncSocket);
     if (arguments.size() > 1 || (direct && !arguments.isEmpty()) ||

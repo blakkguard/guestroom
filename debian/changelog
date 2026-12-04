@@ -1,3 +1,10 @@
+guestroom (1.1.4) unstable; urgency=medium
+
+  * Build the managed console from the standalone Virtual Viewer Qt source.
+  * Add Flatpak packaging for the host libvirt session.
+
+ -- Blakkguard <blakkguard@users.noreply.github.com>  Fri, 04 Dec 2026 12:30:57 -0500
+
 guestroom (1.1.3) unstable; urgency=medium
 
   * Follow the desktop portal's light or dark preference in System appearance.
