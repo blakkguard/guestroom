@@ -1,3 +1,5 @@
+This app was created with Codex under the direction of Blakkguard.
+
 # Guestroom
 
 Guestroom is a Qt 6 app for creating and managing local QEMU virtual machines
@@ -7,26 +9,9 @@ viewer with SPICE and VNC support.
 
 ## Install
 
-Download the x86-64 package from [GitHub Releases](https://github.com/blakkguard/guestroom/releases/latest)
-and open a terminal in the download directory.
+Download an x86-64 Flatpak bundle or a compatible native `.deb` or `.rpm` package from [GitHub Releases](https://github.com/blakkguard/guestroom/releases/latest). Install native packages with your system’s package manager.
 
-**Debian package (APT)**
-
-```sh
-sudo apt install ./guestroom_1.1.4_amd64.deb
-```
-
-**RPM package (DNF)**
-
-```sh
-sudo dnf install ./guestroom-1.1.4-1.x86_64.rpm
-```
-
-**Flatpak**
-
-Install the bundle from GitHub Releases. The Flatpak uses the host's QEMU,
-libvirt, `virt-install`, `virt-clone`, and `qemu-img`. Check the host libvirt
-session before opening Guestroom for the first time.
+The Flatpak runs QEMU, libvirt, `virt-install`, `virt-clone`, and `qemu-img` on the host. Install those tools for your system and check the libvirt session before opening Guestroom for the first time.
 
 ```sh
 virsh -c qemu:///session list --all
@@ -36,7 +21,7 @@ flatpak install --user ./Guestroom-x86_64.flatpak
 The Flatpak can access files in your home directory for installers, disks
 and shared folders. It has permission to run the host virtualization tools.
 
-Launch **Guestroom** from the application menu or run `guestroom`.
+Launch **Guestroom** from the application menu. For a native installation, you can also run `guestroom`.
 
 ## Use Guestroom
 
@@ -144,25 +129,17 @@ These steps apply to Linux guests using SPICE. Each VM can share one host folder
 
 ## Build and test
 
-On an APT-based build system, install the build dependencies and run the
-following from the repository root:
+To build the viewer, install a C++17 compiler, CMake 3.22 or later, pkg-config, Qt 6 Widgets and Qt GUI private headers, libvirt, libvncclient, spice-client-glib 0.35 or later, libwayland-client, wayland-protocols, and wayland-scanner. Install development headers where your system packages them separately.
 
-```sh
-sudo apt install build-essential debhelper dpkg-dev cmake pkgconf python3 \
-    qt6-base-dev qt6-base-private-dev libspice-client-glib-2.0-dev \
-    libvirt-dev libvncserver-dev libwayland-dev libwayland-bin wayland-protocols
-dpkg-buildpackage -us -uc -b
-sudo apt install "../guestroom_$(dpkg-parsechangelog -S Version)_amd64.deb"
-```
-
-To run from source with the package's runtime dependencies installed, build
-the viewer and add it to your path for the launch:
+To run Guestroom from source, install Python 3.9 or later, PyQt6 6.5 or later with Qt SVG support, the Python libvirt bindings, PyGObject with the libosinfo 1.0 introspection data, osinfo-db, QEMU with SPICE support, libvirt’s QEMU driver and client tools, `virt-install`, `virt-clone`, `qemu-img`, and `curl`. Build the viewer and put it on your path for the launch:
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
 PATH="$PWD/build:$PATH" python3 -m guestroom
 ```
+
+To build a `.deb`, install the additional tooling in [`debian/control`](debian/control) on a system with `dpkg-buildpackage`, then run `dpkg-buildpackage -us -uc -b` from the repository root. The package is written to the parent directory.
 
 For the viewer smoke tests, enable `GUESTROOM_VIEWER_SMOKE_TESTS` at configure
 time, rebuild, and run `ctest --test-dir build --output-on-failure`. The tests
